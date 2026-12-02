@@ -1,14 +1,10 @@
-/* Spazio Zeno · barra «Chiedici qualcosa» — stessa barra di matteobaronio.it (D-757), con le risposte dello studio.
+/* Spazio Zeno · barra «Chiedici qualcosa».
    Pillola di vetro in basso al centro; al clic si allarga, sopra compare la conversazione e sotto le scelte.
-   Mentre scrivi vedi già la risposta; con Invio la domanda entra nella conversazione.
-   Risposte già scritte dallo studio (niente AI), nessun prezzo (D-755, D-756):
-   1. la domanda viene normalizzata (minuscole, senza accenti) e i refusi corretti sulle parole conosciute;
-   2. vince l'argomento con più punti: frase intera = 3, parola = 1;
-   3. niente argomento = risposta gentile con hello@spaziozeno.com.
-   «Inizia un progetto»: cosa serve → quando → due righe → nome → email → riepilogo.
-   Per ora la richiesta parte come email già scritta (mailto) verso hello@spaziozeno.com: niente server né password.
-   Quando ci sarà la funzione Vercel, manda() farà la POST e mostrerà «Richiesta inviata».
-   Tema: <script src="chat.js" data-tema="scuro"> sulla home nera, chiaro di default. */
+   Risposte scritte dallo studio: la domanda viene normalizzata, i refusi corretti sulle parole conosciute,
+   vince l'argomento con più punti (frase intera = 3, parola = 1).
+   «Inizia un progetto»: cosa serve → quando → due righe → nome → email → riepilogo → email già scritta.
+   Durante le domande del progetto, una domanda del visitatore riceve risposta e poi si torna al punto.
+   Tema: data-tema="scuro" sullo script per la home nera, chiaro di default. */
 (function(){
 var d=document,EMAIL='hello@spaziozeno.com',ANTEPRIMA=false;
 
@@ -50,8 +46,20 @@ var A=[
  {k:'contatti',ff:['come vi contatto','come contattarvi','numero di telefono','parlare con qualcuno','fissare una call','fissare un appuntamento'],w:['contatto','contatti','contattare','email','mail','telefono','numero','chiamare','scrivere','whatsapp','call','appuntamento','incontro','videochiamata'],
   a:'Il modo più veloce è l’email: '+EMAIL+'. Scrivi due righe su cosa ti serve e, se c’è, la scadenza: ti rispondiamo noi.',
   s:['Inizia un progetto','Dove siete?']},
- {k:'chi',ff:['chi siete','chi c e','chi ci lavora','parlatemi di voi','chi e spazio zeno'],w:['chi','team','squadra','fondatore','fondatori','soci','matteo','baronio','paolo','landi','designer','persone','storia','spazio'],
-  a:'Spazio Zeno è uno studio di design multidisciplinare a San Zeno, Brescia. Siamo Matteo Baronio, Paolo Baronio e Matteo Landi. Startup o aziende grandi, ogni progetto riceve la stessa cura.',
+ {k:'mbaronio',ff:['matteo baronio'],w:[],
+  a:'Matteo Baronio è uno dei tre di Spazio Zeno: si occupa di brand design, siti web e direzione creativa.',
+  s:['Chi è Paolo Baronio?','Chi è Matteo Landi?']},
+ {k:'paolo',ff:['paolo baronio','paolo'],w:['paolo'],
+  a:'Paolo Baronio è uno dei tre di Spazio Zeno: lavora su brand e siti web insieme a Matteo Baronio.',
+  s:['Chi è Matteo Landi?','Cosa fate?']},
+ {k:'landi',ff:['matteo landi','landi'],w:['landi'],
+  a:'Matteo Landi è uno dei tre di Spazio Zeno: segue il performance marketing, cioè le campagne su Google e Meta che portano persone sul sito.',
+  s:['Chi è Paolo Baronio?','Fate anche marketing?']},
+ {k:'matteo',ff:['matteo'],w:[],
+  a:'In studio i Matteo sono due: Matteo Baronio, brand design, siti web e direzione creativa, e Matteo Landi, performance marketing.',
+  s:['Chi è Paolo Baronio?','Cosa fate?']},
+ {k:'chi',ff:['chi siete','chi c e','chi ci lavora','parlatemi di voi','chi e spazio zeno'],w:['chi','team','squadra','fondatore','fondatori','soci','baronio','designer','persone','storia','spazio'],
+  a:'Spazio Zeno è uno studio di design multidisciplinare a San Zeno, Brescia. Siamo in tre: Matteo Baronio e Paolo Baronio su brand e siti web, Matteo Landi sul performance marketing. Startup o aziende grandi, ogni progetto riceve la stessa cura.',
   s:['Cosa fate?','Dove siete?']},
  {k:'progetti',ff:['lavori fatti','progetti fatti','case study','vedere dei lavori','con chi lavorate','per chi lavorate','che clienti','quali clienti'],w:['progetti','portfolio','lavori','esempi','clienti','referenze','casi'],
   a:'I progetti arriveranno presto su questo sito. Intanto scrivici a '+EMAIL+' e ti mandiamo i lavori più vicini a quello che ti serve.',
@@ -83,7 +91,6 @@ function capisci(q){
     parole.forEach(function(w){if(t.w.indexOf(w)>-1)p+=1});
     if(t.k==='progetto'){pp=p;return}
     if(p>bp){bp=p;best=t}});
-  /* «mi serve un logo» risponde sul logo; «vorrei fare un progetto» apre le domande */
   if(!best&&pp>0)return A[A.length-1];
   return best}
 
@@ -216,7 +223,7 @@ function turno(dom,testo,dopo,extra,et){turni++;
 function mostra(){var q=inp.value.trim();
   if(!q||brief){live.innerHTML='';if(!turni)res.classList.remove('on');return}
   var t=capisci(q),h;
-  if(t&&t.k==='progetto')h='<div class="szb__ans"><p>Premi Invio e ti facciamo quattro domande sul progetto.</p></div>';
+  if(t&&t.k==='progetto')h='<div class="szb__ans"><p>Premi Invio e ti facciamo cinque domande sul progetto.</p></div>';
   else if(t)h='<div class="szb__ans"><p>'+linkify(t.a)+'</p></div>';
   else h='<p class="szb__vuoto">Premi Invio per chiedercelo, oppure scrivi a <a href="mailto:'+EMAIL+'">'+EMAIL+'</a>.</p>';
   live.innerHTML=h;res.classList.add('on');res.scrollTop=res.scrollHeight}
@@ -234,13 +241,19 @@ function invia(q,etichetta){
 }
 
 /* ------------------------------------------------------------------ brief */
-function iniziaBrief(dom){brief={i:0,v:{}};domanda(dom,'Perfetto, ti facciamo quattro domande veloci e poi giriamo tutto allo studio. ')}
+function iniziaBrief(dom){brief={i:0,v:{}};domanda(dom,'Perfetto, ti facciamo cinque domande veloci e poi giriamo tutto allo studio. ')}
 function domanda(dom,prima){var s=P[brief.i];inp.placeholder=s.ph||'Scrivi qui…';
   turno(dom,(prima||'')+s.t,(s.sug||[]).map(function(x){return[x,'q:'+x]}).concat([['Annulla','q:annulla']]),null,(brief.i+1)+' di '+P.length)}
+function eDomanda(v,libero){var n=norm(v);if(/@/.test(v))return false;
+  return /^(chi|cosa|come|dove|quanto|quanti|quanta|perche|che|quale|quali|fate|siete|avete|potete|posso|lavorate|seguite|vi occupate)( |$)/.test(n)||(!libero&&/\?\s*$/.test(v))}
+function aParte(dom,v,dopo,poi,et){var t=capisci(v);
+  if(t&&t.k==='progetto')t=null;
+  turno(dom,(t?t.a:FUORI)+' '+poi,dopo,null,et)}
 var EM=/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 function rispondi(v,lab){var dom=lab||v;
   if(/^(annulla|stop|basta|esci)$/.test(norm(v))){brief=null;inp.placeholder='';turno(dom,'Va bene, lasciamo stare. Se vuoi chiedere altro, scrivi pure.');return}
   if(!brief.riep){var s=P[brief.i];
+    if((s.sug||[]).indexOf(v)<0&&eDomanda(v,s.k==='racconto')){aParte(dom,v,(s.sug||[]).map(function(x){return[x,'q:'+x]}).concat([['Annulla','q:annulla']]),'Intanto torniamo al progetto: '+s.t.charAt(0).toLowerCase()+s.t.slice(1),(brief.i+1)+' di '+P.length);return}
     if(s.k==='email'&&!EM.test(v)){turno(dom,'Mi sembra che manchi qualcosa nell’email. Puoi ricontrollarla?',[['Annulla','q:annulla']]);return}
     if(s.k==='nome'&&v.length<2){turno(dom,'Ci dici il tuo nome?',[['Annulla','q:annulla']]);return}
     brief.v[s.k]=v;brief.i++;
@@ -248,6 +261,7 @@ function rispondi(v,lab){var dom=lab||v;
     brief.riep=true;inp.placeholder='';
     var dl='<dl class="szb__riep">'+P.map(function(x){return'<dt>'+esc(x.et)+'</dt><dd>'+esc(brief.v[x.k]||'—')+'</dd>'}).join('')+'</dl>';
     turno(dom,'Grazie '+(brief.v.nome||'').split(' ')[0]+', ti risponderemo a '+brief.v.email+'. Controlla il riepilogo e premi «Invia richiesta».',[['Invia richiesta','q:invia',1],['Modifica','q:modifica'],['Annulla','q:annulla']],dl);return}
+  if(eDomanda(v)){aParte(dom,v,[['Invia richiesta','q:invia',1],['Modifica','q:modifica'],['Annulla','q:annulla']],'La tua richiesta è pronta: premi «Invia richiesta» quando vuoi.');return}
   if(/^(invia|si|ok|va bene|manda|conferma)/.test(norm(v))){manda(dom);return}
   if(/^(modifica|cambia|no)/.test(norm(v))){brief={i:0,v:{}};domanda(dom);return}
   turno(dom,'Premi «Invia richiesta» per mandarla oppure «Modifica» per ricominciare.',[['Invia richiesta','q:invia',1],['Modifica','q:modifica']]);
